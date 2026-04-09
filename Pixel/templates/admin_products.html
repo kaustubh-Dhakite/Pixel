@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Admin - Products{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> Product Management</h2>
+ <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm"> Dashboard</a>
+ </div>
+
+ <div class="search-filter-bar mb-3">
+ <form class="search-box" action="{{ url_for('admin.products') }}" method="GET">
+ <input type="text" name="q" placeholder="Search products..." value="{{ search_query }}">
+ <button type="submit" class="search-btn"></button>
+ </form>
+ </div>
+
+ <div class="category-filters mb-3">
+ <a href="{{ url_for('admin.products') }}" class="category-chip {% if not current_category %}active{% endif %}">All</a>
+ {% for cat in categories %}
+ <a href="{{ url_for('admin.products', category=cat.slug) }}" class="category-chip {% if current_category == cat.slug %}active{% endif %}">{{ cat.icon }} {{ cat.name }}</a>
+ {% endfor %}
+ </div>
+
+ {% if products %}
+ <table class="data-table">
+ <thead>
+ <tr>
+ <th>ID</th>
+ <th>Product</th>
+ <th>Category</th>
+ <th>Seller</th>
+ <th>Price</th>
+ <th>Smart Price</th>
+ <th>Stock</th>
+ <th>Demand</th>
+ <th>Status</th>
+ <th>Actions</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for product in products %}
+ <tr>
+ <td>{{ product.id }}</td>
+ <td><strong>{{ product.name }}</strong></td>
+ <td>{{ product.category.name if product.category else '-' }}</td>
+ <td>{{ product.seller.store_name if product.seller else '-' }}</td>
+ <td>{{ "%.2f"|format(product.price) }}</td>
+ <td>
+ {{ "%.2f"|format(product.display_price) }}
+ {% if product.discount_percent > 0 %}
+ <span class="badge badge-deal" style="font-size:0.65rem;">-{{ product.discount_percent }}%</span>
+ {% endif %}
+ </td>
+ <td>
+ <span class="{% if product.is_low_stock %}text-danger fw-bold{% endif %}">{{ product.stock }}</span>
+ </td>
+ <td>{{ "%.0f"|format(product.demand_score * 100) }}%</td>
+ <td>
+ {% if product.is_active %}
+ <span class="badge badge-success">Active</span>
+ {% else %}
+ <span class="badge badge-secondary">Inactive</span>
+ {% endif %}
+ </td>
+ <td>
+ <form action="{{ url_for('admin.toggle_product', product_id=product.id) }}" method="POST" style="display:inline;">
+ <button type="submit" class="btn btn-sm {% if product.is_active %}btn-warning{% else %}btn-success{% endif %}">
+ {% if product.is_active %}{% else %}{% endif %}
+ </button>
+ </form>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+
+ {% if pagination.pages > 1 %}
+ <div class="pagination">
+ {% for page_num in pagination.iter_pages() %}
+ {% if page_num %}
+ <a href="{{ url_for('admin.products', page=page_num, category=current_category, q=search_query) }}" class="{% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+ {% endif %}
+ {% endfor %}
+ </div>
+ {% endif %}
+ {% else %}
+ <div class="empty-state">
+ <div class="empty-icon"></div>
+ <h3>No Products Found</h3>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}
+

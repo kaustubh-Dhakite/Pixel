@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> Checkout</h2>
+ </div>
+
+ <div class="checkout-page">
+ <div class="checkout-form">
+ <h3 class="mb-3">Shipping & Payment</h3>
+ <form method="POST" action="{{ url_for('orders.checkout') }}">
+ <div class="form-group">
+ <label for="shipping_address">Shipping Address *</label>
+ <textarea id="shipping_address" name="shipping_address" class="form-control" placeholder="Enter your full shipping address..." rows="3" required>{{ current_user.address or '' }}</textarea>
+ </div>
+ <div class="form-group">
+ <label for="payment_method">Payment Method</label>
+ <select id="payment_method" name="payment_method" class="form-control">
+ <option value="upi">UPI (GPay / PhonePe / Paytm)</option>
+ <option value="card"> Credit/Debit Card</option>
+ <option value="netbanking">Net Banking</option>
+ <option value="cod"> Cash on Delivery</option>
+ </select>
+ </div>
+ <div class="form-group">
+ <label>Contact Email</label>
+ <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+ </div>
+ <button type="submit" class="btn btn-primary full-width btn-lg"> Place Order  {{ "%.2f"|format(total * 1.18) }}</button>
+ </form>
+ </div>
+
+ <div class="order-summary-card">
+ <h3 class="mb-3">Order Summary</h3>
+ {% for item in cart_items %}
+ <div class="order-summary-item">
+ <div>
+ <strong>{{ item.product.name }}</strong>
+ <div class="text-muted fs-sm">Qty: {{ item.quantity }}</div>
+ </div>
+ <div class="fw-bold">{{ "%.2f"|format(item.product.display_price * item.quantity) }}</div>
+ </div>
+ {% endfor %}
+ <div class="summary-row" style="margin-top: 12px;">
+ <span>Subtotal</span>
+ <span>{{ "%.2f"|format(total) }}</span>
+ </div>
+ <div class="summary-row">
+ <span>Shipping</span>
+ <span class="text-success">Free</span>
+ </div>
+ <div class="summary-row">
+ <span>GST (18%)</span>
+ <span>{{ "%.2f"|format(total * 0.18) }}</span>
+ </div>
+ <div class="summary-row total">
+ <span>Total</span>
+ <span class="amount">{{ "%.2f"|format(total * 1.18) }}</span>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}My Products{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> My Products</h2>
+ <button class="btn btn-primary" onclick="document.getElementById('add-product-form').style.display = document.getElementById('add-product-form').style.display === 'none' ? 'block' : 'none'">
+  Add Product
+ </button>
+ </div>
+
+ <!-- Add Product Form -->
+ <div id="add-product-form" style="display: {% if show_add is defined and show_add %}block{% else %}none{% endif %}; margin-bottom: 30px;">
+ <div class="dashboard-card">
+ <h3> Add New Product</h3>
+ <form method="POST" action="{{ url_for('seller.add_product') }}">
+ <div class="form-row">
+ <div class="form-group">
+ <label for="name">Product Name *</label>
+ <input type="text" id="name" name="name" class="form-control" required placeholder="Product name">
+ </div>
+ <div class="form-group">
+ <label for="category_id">Category *</label>
+ <select id="category_id" name="category_id" class="form-control" required>
+ <option value="">Select category</option>
+ {% for cat in categories %}
+ <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ </div>
+ <div class="form-group">
+ <label for="description">Description</label>
+ <textarea id="description" name="description" class="form-control" rows="3" placeholder="Product description..."></textarea>
+ </div>
+ <div class="form-row">
+ <div class="form-group">
+ <label for="price">Price ($) *</label>
+ <input type="number" id="price" name="price" class="form-control" step="0.01" min="0.01" required placeholder="0.00">
+ </div>
+ <div class="form-group">
+ <label for="stock">Stock Quantity</label>
+ <input type="number" id="stock" name="stock" class="form-control" min="0" value="0" placeholder="0">
+ </div>
+ </div>
+ <div class="form-group">
+ <label for="image_url">Image URL</label>
+ <input type="text" id="image_url" name="image_url" class="form-control" placeholder="https://example.com/image.jpg">
+ </div>
+ <button type="submit" class="btn btn-primary"> Add Product</button>
+ </form>
+ </div>
+ </div>
+
+ <!-- Products Table -->
+ {% if products %}
+ <table class="data-table">
+ <thead>
+ <tr>
+ <th>Product</th>
+ <th>Category</th>
+ <th>Price</th>
+ <th>Smart Price</th>
+ <th>Stock</th>
+ <th>Status</th>
+ <th>Actions</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for product in products %}
+ <tr>
+ <td><strong>{{ product.name }}</strong></td>
+ <td>{{ product.category.name if product.category else '-' }}</td>
+ <td>{{ "%.2f"|format(product.price) }}</td>
+ <td>
+ {{ "%.2f"|format(product.display_price) }}
+ {% if product.discount_percent > 0 %}
+ <span class="badge badge-deal" style="font-size:0.7rem;">-{{ product.discount_percent }}%</span>
+ {% endif %}
+ </td>
+ <td>
+ {{ product.stock }}
+ {% if product.is_low_stock %}<span class="badge badge-warning" style="font-size:0.7rem;">Low</span>{% endif %}
+ </td>
+ <td>
+ {% if product.is_active %}
+ <span class="badge badge-success">Active</span>
+ {% else %}
+ <span class="badge badge-secondary">Inactive</span>
+ {% endif %}
+ </td>
+ <td>
+ <div class="d-flex gap-2" style="gap: 4px;">
+ <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm"></a>
+ <form action="{{ url_for('seller.delete_product', product_id=product.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Deactivate this product?')">
+ <button type="submit" class="btn btn-danger btn-sm"></button>
+ </form>
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ {% else %}
+ <div class="empty-state">
+ <div class="empty-icon"></div>
+ <h3>No Products Yet</h3>
+ <p>Click "Add Product" to start listing your products.</p>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}
+

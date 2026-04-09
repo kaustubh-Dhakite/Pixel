@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Become a Seller{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="align-items:flex-start; padding-top:40px;">
+ <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px; max-width:960px; width:100%; margin:0 auto; align-items:start;">
+
+ <!-- Left: Seller Benefits -->
+ <div class="seller-reg-benefits" style="padding-top: 20px;">
+ <div style="font-size:3rem; margin-bottom:16px;"></div>
+ <h1 style="font-size:2rem; color:var(--dark); margin-bottom:12px;">Start Selling on PixelShop</h1>
+ <p style="color:var(--text-secondary); margin-bottom:32px; line-height:1.7;">Join our AI-powered marketplace. Reach thousands of customers and let our smart pricing engine maximize your revenue.</p>
+
+ <div style="display:flex; flex-direction:column; gap:16px;">
+ <div style="display:flex; align-items:flex-start; gap:14px; padding:16px; background:var(--white); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);">
+ <span style="font-size:1.6rem; flex-shrink:0;"></span>
+ <div>
+ <div style="font-weight:700; color:var(--dark);">AI-Powered Smart Pricing</div>
+ <div style="font-size:0.85rem; color:var(--text-light); margin-top:4px;">Prices adjust automatically based on demand, stock, and trends.</div>
+ </div>
+ </div>
+ <div style="display:flex; align-items:flex-start; gap:14px; padding:16px; background:var(--white); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);">
+ <span style="font-size:1.6rem; flex-shrink:0;"></span>
+ <div>
+ <div style="font-weight:700; color:var(--dark);">Direct Customer Connect</div>
+ <div style="font-size:0.85rem; color:var(--text-light); margin-top:4px;">Receive inquiries and respond directly to customers.</div>
+ </div>
+ </div>
+ <div style="display:flex; align-items:flex-start; gap:14px; padding:16px; background:var(--white); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);">
+ <span style="font-size:1.6rem; flex-shrink:0;"></span>
+ <div>
+ <div style="font-weight:700; color:var(--dark);">Performance Dashboard</div>
+ <div style="font-size:0.85rem; color:var(--text-light); margin-top:4px;">Track orders, revenue, stock, and customer inquiries in real-time.</div>
+ </div>
+ </div>
+ <div style="display:flex; align-items:flex-start; gap:14px; padding:16px; background:var(--white); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);">
+ <span style="font-size:1.6rem; flex-shrink:0;"></span>
+ <div>
+ <div style="font-weight:700; color:var(--dark);">AI Recommendation Boosting</div>
+ <div style="font-size:0.85rem; color:var(--text-light); margin-top:4px;">Your products get featured in personalized recommendations.</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Right: Registration Form -->
+ <div class="auth-card" style="max-width:100%;">
+ <div class="auth-header">
+ <div class="logo"></div>
+ <h2>Create Seller Account</h2>
+ <p>Set up your store and start selling</p>
+ </div>
+ <form method="POST" action="{{ url_for('auth.seller_register') }}">
+ <div class="form-group">
+ <label for="store_name"> Store Name *</label>
+ <input type="text" id="store_name" name="store_name" class="form-control" placeholder="Your Store Name" required>
+ </div>
+ <div class="form-group">
+ <label for="store_description"> Store Description</label>
+ <textarea id="store_description" name="store_description" class="form-control" placeholder="Tell customers about your store and what you sell..." rows="3"></textarea>
+ </div>
+ <div class="form-group">
+ <label for="username"> Username *</label>
+ <input type="text" id="username" name="username" class="form-control" placeholder="seller_username" required>
+ </div>
+ <div class="form-group">
+ <label for="email"> Email Address *</label>
+ <input type="email" id="email" name="email" class="form-control" placeholder="seller@store.com" required>
+ </div>
+ <div class="form-row">
+ <div class="form-group">
+ <label for="password"> Password *</label>
+ <input type="password" id="password" name="password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+ </div>
+ <div class="form-group">
+ <label for="confirm_password"> Confirm *</label>
+ <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+ </div>
+ </div>
+ <button type="submit" class="btn btn-primary full-width btn-lg"> Launch My Store</button>
+ </form>
+ <div class="auth-links">
+ <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+ <p style="margin-top: 8px;">Shopping instead? <a href="{{ url_for('auth.register') }}">Customer signup</a></p>
+ </div>
+ </div>
+ </div>
+</div>
+
+<style>
+@media (max-width: 768px) {
+ .seller-reg-benefits { display: none; }
+ .auth-page > div { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}

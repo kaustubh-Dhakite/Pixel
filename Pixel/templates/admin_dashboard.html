@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="dashboard-header">
+ <h1> Admin Dashboard</h1>
+ <p>PixelShop management center " monitor, manage, and optimize.</p>
+ </div>
+
+ <div class="stats-grid">
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_customers }}</div>
+ <div class="stat-label">Customers</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_sellers }}</div>
+ <div class="stat-label">Sellers</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_products }}</div>
+ <div class="stat-label">Active Products</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_orders }}</div>
+ <div class="stat-label">Total Orders</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ "%.0f"|format(stats.total_revenue) }}</div>
+ <div class="stat-label">Total Revenue</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.weekly_orders }}</div>
+ <div class="stat-label">This Week's Orders</div>
+ </div>
+ </div>
+
+ <!-- Quick Actions -->
+ <div class="d-flex gap-2 flex-wrap mb-4">
+ <a href="{{ url_for('admin.products') }}" class="btn btn-primary"> Manage Products</a>
+ <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary"> Manage Orders</a>
+ <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline"> View Analytics</a>
+ <form action="{{ url_for('admin.update_prices') }}" method="POST" style="display:inline;">
+ <button type="submit" class="btn btn-warning"> Update Smart Prices</button>
+ </form>
+ </div>
+
+ <!-- Dynamic Pricing Stats -->
+ <div class="dashboard-card mb-3">
+ <h3> Smart Pricing Overview</h3>
+ <div class="d-flex gap-2 flex-wrap" style="gap: 24px;">
+ <div><span class="fw-bold text-primary" style="font-size: 1.3rem;">{{ pricing_stats.deals_count }}</span><span class="text-muted">deals active</span></div>
+ <div><span class="fw-bold text-primary" style="font-size: 1.3rem;">{{ pricing_stats.premium_count }}</span><span class="text-muted">premium-priced</span></div>
+ <div><span class="fw-bold text-primary" style="font-size: 1.3rem;">{{ pricing_stats.avg_adjustment }}%</span><span class="text-muted">avg adjustment</span></div>
+ </div>
+ </div>
+
+ <div class="dashboard-grid">
+ <!-- Top Selling Products -->
+ <div class="dashboard-card">
+ <h3> Top Selling Products</h3>
+ {% if top_products %}
+ <ul class="card-list">
+ {% for item in top_products %}
+ <li>
+ <div>
+ <strong>{{ item.product.name }}</strong>
+ <div class="text-muted fs-sm">{{ item.product.category.name if item.product.category else '' }}</div>
+ </div>
+ <span class="badge badge-primary">{{ item.total_sold }} sold</span>
+ </li>
+ {% endfor %}
+ </ul>
+ {% else %}
+ <p class="text-muted">No sales data yet.</p>
+ {% endif %}
+ </div>
+
+ <!-- Trending Products -->
+ <div class="dashboard-card">
+ <h3> Trending Products</h3>
+ {% if trending %}
+ <ul class="card-list">
+ {% for product in trending %}
+ <li>
+ <div>
+ <strong>{{ product.name }}</strong>
+ <div class="text-muted fs-sm">Demand: {{ "%.0f"|format(product.demand_score * 100) }}% Trend: {{ "%.0f"|format(product.trend_score * 100) }}%</div>
+ </div>
+ <span class="badge badge-trending"></span>
+ </li>
+ {% endfor %}
+ </ul>
+ {% else %}
+ <p class="text-muted">No trending data yet.</p>
+ {% endif %}
+ </div>
+
+ <!-- Low Stock Alerts -->
+ <div class="dashboard-card">
+ <h3> Low Stock Alerts</h3>
+ {% if low_stock %}
+ <ul class="card-list">
+ {% for product in low_stock %}
+ <li>
+ <div>
+ <strong>{{ product.name }}</strong>
+ <div class="text-muted fs-sm">{{ product.category.name if product.category else '' }}</div>
+ </div>
+ <span class="badge badge-danger">{{ product.stock }} left</span>
+ </li>
+ {% endfor %}
+ </ul>
+ {% else %}
+ <p class="text-muted text-success">All products well-stocked! </p>
+ {% endif %}
+ </div>
+
+ <!-- Recent Orders -->
+ <div class="dashboard-card">
+ <h3> Recent Orders</h3>
+ {% if recent_orders %}
+ <ul class="card-list">
+ {% for order in recent_orders %}
+ <li>
+ <div>
+ <strong>{{ order.order_number }}</strong>
+ <div class="text-muted fs-sm">{{ order.user.username }} {{ time_ago(order.created_at) }}</div>
+ </div>
+ <div>
+ <span class="badge {{ get_status_badge_class(order.status) }}">{{ order.status.title() }}</span>
+ <span class="fw-bold" style="margin-left: 8px;">{{ "%.2f"|format(order.total) }}</span>
+ </div>
+ </li>
+ {% endfor %}
+ </ul>
+ {% else %}
+ <p class="text-muted">No orders yet.</p>
+ {% endif %}
+ </div>
+ </div>
+
+ <!-- Users Overview -->
+ {% if show_users is defined and show_users %}
+ <div class="mt-4">
+ <h2 class="mb-3"> Users & Sellers</h2>
+ <div class="dashboard-grid">
+ <div class="dashboard-card">
+ <h3> Customers ({{ customers|length }})</h3>
+ <ul class="card-list">
+ {% for c in customers[:10] %}
+ <li>
+ <div><strong>{{ c.username }}</strong><div class="text-muted fs-sm">{{ c.email }}</div></div>
+ <span class="text-muted fs-sm">{{ time_ago(c.created_at) }}</span>
+ </li>
+ {% endfor %}
+ </ul>
+ </div>
+ <div class="dashboard-card">
+ <h3> Sellers ({{ sellers|length }})</h3>
+ <ul class="card-list">
+ {% for s in sellers[:10] %}
+ <li>
+ <div><strong>{{ s.username }}</strong><div class="text-muted fs-sm">{{ s.seller_profile.store_name if s.seller_profile else '' }}</div></div>
+ <span class="text-muted fs-sm">{{ time_ago(s.created_at) }}</span>
+ </li>
+ {% endfor %}
+ </ul>
+ </div>
+ </div>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}
+

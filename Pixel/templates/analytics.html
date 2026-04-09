@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> Analytics & Reports</h2>
+ <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm"> Dashboard</a>
+ </div>
+
+ <div class="stats-grid mb-4">
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ "%.0f"|format(stats.total_revenue) }}</div>
+ <div class="stat-label">Total Revenue</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_orders }}</div>
+ <div class="stat-label">Total Orders</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ stats.total_products }}</div>
+ <div class="stat-label">Active Products</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-icon"></div>
+ <div class="stat-value">{{ pricing_stats.avg_adjustment }}%</div>
+ <div class="stat-label">Avg Price Adjustment</div>
+ </div>
+ </div>
+
+ <div class="dashboard-grid">
+ <!-- Revenue Chart -->
+ <div class="chart-container" style="grid-column: span 2;">
+ <h3> Revenue (Last 30 Days)</h3>
+ <canvas id="revenueChart"></canvas>
+ </div>
+
+ <!-- Category Distribution -->
+ <div class="chart-container">
+ <h3> Products by Category</h3>
+ <canvas id="categoryChart"></canvas>
+ </div>
+
+ <!-- Order Status -->
+ <div class="chart-container">
+ <h3> Order Status</h3>
+ <canvas id="orderStatusChart"></canvas>
+ </div>
+ </div>
+
+ <!-- Top Products Table -->
+ <div class="dashboard-card mt-3">
+ <h3> Top Selling Products</h3>
+ {% if top_products %}
+ <table class="data-table">
+ <thead>
+ <tr>
+ <th>#</th>
+ <th>Product</th>
+ <th>Category</th>
+ <th>Units Sold</th>
+ <th>Price</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for item in top_products %}
+ <tr>
+ <td>{{ loop.index }}</td>
+ <td><strong>{{ item.product.name }}</strong></td>
+ <td>{{ item.product.category.name if item.product.category else '-' }}</td>
+ <td><span class="badge badge-primary">{{ item.total_sold }}</span></td>
+ <td>{{ "%.2f"|format(item.product.display_price) }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Revenue Chart
+const revenueData = {{ revenue_data|tojson }};
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revenueCtx, {
+ type: 'line',
+ data: {
+ labels: revenueData.map(d => d.date.slice(5)),
+ datasets: [{
+ label: 'Revenue ($)',
+ data: revenueData.map(d => d.revenue),
+ borderColor: '#6F4A8E',
+ backgroundColor: 'rgba(111, 74, 142, 0.1)',
+ fill: true,
+ tension: 0.4,
+ borderWidth: 3,
+ pointBackgroundColor: '#6F4A8E',
+ pointRadius: 3
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: { legend: { display: false } },
+ scales: {
+ y: { beginAtZero: true, ticks: { callback: v => '$' + v } }
+ }
+ }
+});
+
+// Category Distribution
+const catData = {{ category_dist|tojson }};
+const catCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(catCtx, {
+ type: 'doughnut',
+ data: {
+ labels: catData.map(d => d.category),
+ datasets: [{
+ data: catData.map(d => d.count),
+ backgroundColor: ['#6F4A8E', '#B47FA2', '#7A76A8', '#E8D3B5', '#E6E6E6', '#5a3c75']
+ }]
+ },
+ options: { responsive: true }
+});
+
+// Order Status
+const statusData = {{ order_status_dist|tojson }};
+const statusCtx = document.getElementById('orderStatusChart').getContext('2d');
+new Chart(statusCtx, {
+ type: 'bar',
+ data: {
+ labels: statusData.map(d => d.status.charAt(0).toUpperCase() + d.status.slice(1)),
+ datasets: [{
+ label: 'Orders',
+ data: statusData.map(d => d.count),
+ backgroundColor: ['#ffc107', '#17a2b8', '#6F4A8E', '#28a745']
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: { legend: { display: false } },
+ scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+ }
+});
+</script>
+{% endblock %}
+

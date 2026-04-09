@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="print-btn">
+ <button onclick="window.print()" class="btn btn-primary"> Print Invoice</button>
+ <a href="{{ url_for('orders.order_list') }}" class="btn btn-outline"> Back to Orders</a>
+ </div>
+
+ <div class="invoice-page">
+ <div class="invoice-header">
+ <div class="invoice-brand">
+ <h1> PixelShop</h1>
+ <p class="text-muted">AI-Powered Commerce Platform</p>
+ <p class="text-muted fs-sm">12, Electronic City Phase 1, Bengaluru, Karnataka 560100</p>
+ <p class="text-muted fs-sm">GSTIN: 29AABCP1234F1ZX</p>
+ </div>
+ <div class="invoice-meta">
+ <h3>INVOICE</h3>
+ <p><strong>Invoice #:</strong> {{ invoice.invoice_number }}</p>
+ <p><strong>Order #:</strong> {{ invoice.order_number }}</p>
+ <p><strong>Date:</strong> {{ invoice.order_date }}</p>
+ <p><strong>Status:</strong><span class="badge badge-success">{{ invoice.status.title() }}</span></p>
+ </div>
+ </div>
+
+ <div class="invoice-parties">
+ <div class="invoice-party">
+ <h4>Bill To</h4>
+ <p><strong>{{ invoice.customer_name }}</strong></p>
+ <p>{{ invoice.customer_email }}</p>
+ <p>{{ invoice.shipping_address }}</p>
+ </div>
+ <div class="invoice-party">
+ <h4>Payment Details</h4>
+ <p><strong>Method:</strong> {{ invoice.payment_method|title }}</p>
+ <p><strong>Generated:</strong> {{ invoice.generated_at }}</p>
+ </div>
+ </div>
+
+ <table class="invoice-table">
+ <thead>
+ <tr>
+ <th>#</th>
+ <th>Product</th>
+ <th>Seller</th>
+ <th>Qty</th>
+ <th>Unit Price</th>
+ <th>Subtotal</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for item in invoice.items %}
+ <tr>
+ <td>{{ loop.index }}</td>
+ <td><strong>{{ item.name }}</strong></td>
+ <td>{{ item.seller }}</td>
+ <td>{{ item.quantity }}</td>
+ <td>{{ "%.2f"|format(item.unit_price) }}</td>
+ <td>{{ "%.2f"|format(item.subtotal) }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+
+ <div class="invoice-totals">
+ <table>
+ <tr>
+ <td>Subtotal</td>
+ <td style="text-align: right;">{{ "%.2f"|format(invoice.subtotal) }}</td>
+ </tr>
+ <tr>
+ <td>GST (18%)</td>
+ <td style="text-align: right;">{{ "%.2f"|format(invoice.tax) }}</td>
+ </tr>
+ <tr>
+ <td>Shipping</td>
+ <td style="text-align: right; color: var(--success);">Free</td>
+ </tr>
+ <tr class="grand-total">
+ <td>Total</td>
+ <td style="text-align: right;">{{ "%.2f"|format(invoice.total) }}</td>
+ </tr>
+ </table>
+ </div>
+
+ <div class="invoice-footer">
+ <p>Thank you for shopping with PixelShop! </p>
+ <p>This is a computer-generated invoice. For support, contact support@pixelshop.com</p>
+ </div>
+ </div>
+</div>
+{% endblock %}
+

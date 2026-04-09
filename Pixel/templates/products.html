@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> Products</h2>
+ </div>
+
+ <!-- Search & Filter Bar -->
+ <div class="search-filter-bar">
+ <form class="search-box" action="{{ url_for('products.product_list') }}" method="GET" id="search-form">
+ <input type="text" name="q" placeholder="Search products..." value="{{ search_query }}" id="search-input">
+ {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+ <button type="submit" class="search-btn"></button>
+ </form>
+ <button class="voice-btn" id="voice-search-btn" title="Voice Search"></button>
+ <select class="sort-select" onchange="window.location.href='{{ url_for('products.product_list') }}?sort='+this.value+'&category={{ current_category }}&q={{ search_query }}'">
+ <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+ <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low  High</option>
+ <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High  Low</option>
+ <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+ </select>
+ </div>
+
+ <!-- Category Chips -->
+ <div class="category-filters mb-3">
+ <a href="{{ url_for('products.product_list', q=search_query, sort=sort_by) }}" class="category-chip {% if not current_category %}active{% endif %}">All</a>
+ {% for cat in categories %}
+ <a href="{{ url_for('products.product_list', category=cat.slug, q=search_query, sort=sort_by) }}" class="category-chip {% if current_category == cat.slug %}active{% endif %}">
+ {{ cat.icon }} {{ cat.name }}
+ </a>
+ {% endfor %}
+ </div>
+
+ <!-- Products Grid -->
+ {% if products %}
+ <div class="products-grid">
+ {% for product in products %}
+ <div class="product-card">
+ <div class="card-image">
+ <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.src='https://placehold.co/400x300/E6E6E6/6F4A8E?text={{ product.name[:12]|urlencode }}'">
+ <div class="card-badges">
+ {% if product.discount_percent > 0 %}
+ <span class="badge badge-deal"> {{ product.discount_percent }}% OFF</span>
+ {% endif %}
+ {% if product.trend_score > 0.7 %}
+ <span class="badge badge-trending"> Trending</span>
+ {% endif %}
+ {% if product.smart_price and product.smart_price != product.price %}
+ <span class="badge badge-smart"> Smart Price</span>
+ {% endif %}
+ {% if product.is_low_stock %}
+ <span class="badge badge-low-stock"> Low Stock</span>
+ {% endif %}
+ </div>
+ </div>
+ <div class="card-body">
+ <div class="card-category">{{ product.category.name if product.category else '' }}</div>
+ <h3 class="card-title"><a href="{{ url_for('products.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+ <div class="card-price">
+ <span class="smart-price">{{ "%.2f"|format(product.display_price) }}</span>
+ {% if product.smart_price and product.smart_price < product.price %}
+ <span class="original-price">{{ "%.2f"|format(product.price) }}</span>
+ <span class="discount">{{ product.discount_percent }}% off</span>
+ {% endif %}
+ </div>
+ <div class="card-footer">
+ <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">Details</a>
+ {% if current_user.is_authenticated and current_user.role == 'customer' %}
+ <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="POST" style="flex:1;">
+ <button type="submit" class="btn btn-primary btn-sm full-width"> Add</button>
+ </form>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+
+ <!-- Pagination -->
+ {% if pagination.pages > 1 %}
+ <div class="pagination">
+ {% if pagination.has_prev %}
+ <a href="{{ url_for('products.product_list', page=pagination.prev_num, category=current_category, q=search_query, sort=sort_by) }}"> Prev</a>
+ {% endif %}
+ {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+ {% if page_num %}
+ <a href="{{ url_for('products.product_list', page=page_num, category=current_category, q=search_query, sort=sort_by) }}" class="{% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+ {% else %}
+ <span>...</span>
+ {% endif %}
+ {% endfor %}
+ {% if pagination.has_next %}
+ <a href="{{ url_for('products.product_list', page=pagination.next_num, category=current_category, q=search_query, sort=sort_by) }}">Next </a>
+ {% endif %}
+ </div>
+ {% endif %}
+
+ {% else %}
+ <div class="empty-state">
+ <div class="empty-icon"></div>
+ <h3>No Products Found</h3>
+ <p>Try adjusting your search or filter criteria.</p>
+ <a href="{{ url_for('products.product_list') }}" class="btn btn-primary">Browse All Products</a>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}
+

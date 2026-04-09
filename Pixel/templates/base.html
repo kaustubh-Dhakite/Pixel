@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description" content="PixelShop - AI-Powered Intelligent Commerce Platform with smart recommendations, dynamic pricing, and voice search.">
+ <title>{% block title %}PixelShop{% endblock %} | AI Commerce</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+ {% block head %}{% endblock %}
+</head>
+<body>
+ <!-- Navbar -->
+ <nav class="navbar" id="main-navbar">
+ <div class="container">
+ <a href="{{ url_for('index') }}" class="navbar-brand">
+ <span class="logo-icon">PS</span>
+ PixelShop
+ </a>
+ <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">&#9776;</button>
+ <ul class="navbar-nav" id="navbar-nav">
+ <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+ <li><a href="{{ url_for('products.product_list') }}" class="{% if request.endpoint and 'products' in request.endpoint %}active{% endif %}">Products</a></li>
+ {% if current_user.is_authenticated %}
+ {% if current_user.role == 'customer' %}
+ <li>
+ <a href="{{ url_for('cart.view_cart') }}" class="{% if request.endpoint and 'cart' in request.endpoint %}active{% endif %}">
+ Cart
+ {% if cart_count > 0 %}<span class="cart-badge" id="cart-badge">{{ cart_count }}</span>{% endif %}
+ </a>
+ </li>
+ <li><a href="{{ url_for('orders.order_list') }}" class="{% if request.endpoint and 'orders' in request.endpoint %}active{% endif %}">Orders</a></li>
+ {% elif current_user.role == 'seller' %}
+ <li><a href="{{ url_for('seller.dashboard') }}" class="{% if request.endpoint and 'seller' in request.endpoint %}active{% endif %}">Dashboard</a></li>
+ <li><a href="{{ url_for('seller.products') }}"> My Products</a></li>
+ <li><a href="{{ url_for('seller.inquiries') }}">Inquiries</a></li>
+ {% elif current_user.role == 'admin' %}
+ <li><a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint and 'admin.dashboard' in request.endpoint %}active{% endif %}">Dashboard</a></li>
+ <li><a href="{{ url_for('admin.products') }}">Products</a></li>
+ <li><a href="{{ url_for('admin.orders') }}">Orders</a></li>
+ <li><a href="{{ url_for('admin.analytics') }}">Analytics</a></li>
+ {% endif %}
+ <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+ {% else %}
+ <li><a href="{{ url_for('auth.login') }}" class="{% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a></li>
+ <li><a href="{{ url_for('auth.register') }}" class="btn btn-ghost btn-sm">Sign Up</a></li>
+ {% endif %}
+ </ul>
+ </div>
+ </nav>
+
+ <!-- Flash Messages -->
+ {% with messages = get_flashed_messages(with_categories=true) %}
+ {% if messages %}
+ <div class="flash-messages" id="flash-messages">
+ {% for category, message in messages %}
+ <div class="flash-msg {{ category }}">
+ <span>{{ message }}</span>
+ <button class="close-flash" onclick="this.parentElement.remove()"></button>
+ </div>
+ {% endfor %}
+ </div>
+ {% endif %}
+ {% endwith %}
+
+ <!-- Main Content -->
+ <main class="main-content">
+ {% block content %}{% endblock %}
+ </main>
+
+
+ <!-- Footer -->
+ <footer class="footer">
+ <div class="container">
+ <div class="footer-content">
+ <div class="footer-brand">
+ <h3>PixelShop</h3>
+ <p>AI-powered intelligent commerce platform. Smart recommendations, dynamic pricing, and voice-enabled shopping experience.</p>
+ </div>
+ <div>
+ <h4>Shop</h4>
+ <ul>
+ <li><a href="{{ url_for('products.product_list') }}">All Products</a></li>
+ <li><a href="{{ url_for('products.product_list', category='laptops') }}">Laptops</a></li>
+ <li><a href="{{ url_for('products.product_list', category='phones') }}">Phones</a></li>
+ <li><a href="{{ url_for('products.product_list', category='headphones') }}">Headphones</a></li>
+ </ul>
+ </div>
+ <div>
+ <h4>Account</h4>
+ <ul>
+ {% if current_user.is_authenticated %}
+ <li><a href="{{ url_for('orders.order_list') }}">My Orders</a></li>
+ <li><a href="{{ url_for('cart.view_cart') }}">My Cart</a></li>
+ {% else %}
+ <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+ <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+ {% endif %}
+ <li><a href="{{ url_for('auth.seller_register') }}">Sell on PixelShop</a></li>
+ </ul>
+ </div>
+ <div>
+ <h4>Platform</h4>
+ <ul>
+ <li><a href="#">AI Recommendations</a></li>
+ <li><a href="#">Smart Pricing</a></li>
+ <li><a href="#">Voice Search</a></li>
+ <li><a href="#">Seller Connect</a></li>
+ </ul>
+ </div>
+ </div>
+ <div class="footer-bottom">
+ <p> 2025 PixelShop. Powered by AI. Built for the future of commerce.</p>
+ </div>
+ </div>
+ </footer>
+
+ <!-- Chatbot Widget -->
+ <div class="chatbot-widget" id="chatbot-widget">
+ <div class="chatbot-panel" id="chatbot-panel">
+ <div class="chat-header">
+ <h4>PixelBot Assistant</h4>
+ <button class="close-chat" id="close-chat">&times;</button>
+ </div>
+ <div class="chat-messages" id="chat-messages">
+ <div class="chat-msg bot">
+ Hi! I'm PixelBot, your AI shopping assistant. How can I help you today?
+ <div class="chat-actions">
+ <button class="chat-action-btn" data-msg="Show popular products">Popular</button>
+ <button class="chat-action-btn" data-msg="Show categories">Categories</button>
+ <button class="chat-action-btn" data-msg="Help">Help</button>
+ </div>
+ </div>
+ </div>
+ <div class="chat-input-area">
+ <input type="text" id="chat-input" placeholder="Ask me anything..." autocomplete="off">
+ <button class="send-btn" id="chat-send">Send</button>
+ </div>
+ </div>
+ <button class="chatbot-toggle" id="chatbot-toggle" aria-label="Open chatbot">Chat</button>
+ </div>
+
+ <!-- Scripts -->
+ <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+ <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+ <script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+ <script src="{{ url_for('static', filename='js/seller_connect.js') }}"></script>
+ {% block scripts %}{% endblock %}
+</body>
+</html>

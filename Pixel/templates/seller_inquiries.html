@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Seller Inquiries{% endblock %}
+
+{% block content %}
+<div class="container">
+ <div class="section-title">
+ <h2><span class="icon"></span> Customer Inquiries</h2>
+ <a href="{{ url_for('seller.dashboard') }}" class="btn btn-outline btn-sm">Dashboard</a>
+ </div>
+
+ {% if inquiries %}
+ {% for inq in inquiries %}
+ <div class="inquiry-card {{ inq.status }}">
+ <div class="d-flex justify-between align-center flex-wrap" style="gap: 10px; margin-bottom: 12px;">
+ <div>
+ <strong>{{ inq.subject or 'No Subject' }}</strong>
+ <div class="text-muted fs-sm">
+ From: <strong>{{ inq.customer.username }}</strong>  {{ time_ago(inq.created_at) }}
+ {% if inq.product %}  Re: <a href="{{ url_for('products.product_detail', product_id=inq.product.id) }}">{{ inq.product.name }}</a>{% endif %}
+ </div>
+ </div>
+ <span class="badge {% if inq.status == 'pending' %}badge-warning{% elif inq.status == 'responded' %}badge-success{% else %}badge-secondary{% endif %}">
+ {{ inq.status.title() }}
+ </span>
+ </div>
+ <div style="background: var(--gray-light); padding: 14px; border-radius: var(--radius-sm); margin-bottom: 12px;">
+ <p class="fs-sm"><strong>Customer:</strong> {{ inq.message }}</p>
+ </div>
+ {% if inq.response %}
+ <div style="background: rgba(111,74,142,0.05); padding: 14px; border-radius: var(--radius-sm); margin-bottom: 12px;">
+ <p class="fs-sm"><strong>Your Response:</strong> {{ inq.response }}</p>
+ <p class="text-muted fs-sm">Responded: {{ time_ago(inq.responded_at) }}</p>
+ </div>
+ {% elif inq.status == 'pending' %}
+ <form method="POST" action="{{ url_for('seller.respond_inquiry', inquiry_id=inq.id) }}">
+ <div class="form-group mb-2">
+ <textarea name="response" class="form-control" rows="2" placeholder="Type your response..." required></textarea>
+ </div>
+ <button type="submit" class="btn btn-primary btn-sm"> Send Response</button>
+ </form>
+ {% endif %}
+ </div>
+ {% endfor %}
+ {% else %}
+ <div class="empty-state">
+ <div class="empty-icon"></div>
+ <h3>No Inquiries Yet</h3>
+ <p>Customer inquiries will appear here when they contact you.</p>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}
